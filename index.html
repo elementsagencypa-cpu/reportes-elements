@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elements Agency — Gestor de Reportes</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --burg:#880d1f;--red:#e8284b;--coral:#fc5d3e;--orange:#fd921f;
+  --pale:#fdf0f2;--pale-o:#fff5ec;
+  --white:#fff;--off:#f7f7f7;--light:#f0f0f0;
+  --txt:#1a0508;--mid:#5a2030;--muted:#888;--border:#e0e0e0;--borderbrand:#e8c8cc;
+  --green:#2d7a3a;--green-bg:#eaf3de;--warn:#854F0B;--warn-bg:#faeeda;
+}
+body{font-family:'Poppins',sans-serif;background:var(--off);color:var(--txt);min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--burg);padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.logo-box{width:32px;height:32px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--burg);font-size:16px;flex-shrink:0}
+.topbar h1{font-size:14px;font-weight:500;color:#fff}
+.topbar-right{display:flex;align-items:center;gap:8px}
+
+/* ── VIEWS ── */
+.view{display:none}.view.active{display:block}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'Poppins',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-main{background:var(--burg);color:#fff}.btn-main:hover{background:var(--red)}
+.btn-white{background:#fff;color:var(--burg)}.btn-white:hover{background:#f5e8ea}
+.btn-ghost{background:transparent;color:var(--burg);border:0.5px solid var(--borderbrand)}.btn-ghost:hover{background:var(--pale)}
+.btn-outline{background:transparent;color:var(--muted);border:0.5px solid var(--border)}.btn-outline:hover{background:var(--light)}
+.btn-danger{background:transparent;color:#b33a3a;border:0.5px solid #f0c0c0}.btn-danger:hover{background:#fcebeb}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-xs{padding:4px 10px;font-size:11px}
+
+/* ── DASHBOARD ── */
+.dash-wrap{max-width:960px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.dash-hero{background:var(--burg);border-radius:14px;padding:1.5rem 2rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;overflow:hidden}
+.dash-hero::after{content:'E';position:absolute;right:-.5rem;bottom:-2rem;font-size:160px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.dash-hero h2{font-size:1.2rem;font-weight:600;color:#fff;margin-bottom:.2rem}
+.dash-hero p{font-size:12px;color:#f0c0c8}
+.summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.sum-card{background:#fff;border:0.5px solid var(--borderbrand);border-radius:10px;padding:.85rem 1rem;text-align:center}
+.sum-val{font-size:22px;font-weight:600;color:var(--burg)}
+.sum-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.toolbar{display:flex;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center}
+.search-wrap{flex:1;min-width:200px;position:relative}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted)}
+.search-wrap input{width:100%;padding:9px 12px 9px 34px;border:0.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;background:#fff;color:var(--txt);outline:none}
+.search-wrap input:focus{border-color:var(--red)}
+select.filter{padding:9px 12px;border:0.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;background:#fff;color:var(--txt);outline:none;cursor:pointer}
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.client-card{background:#fff;border:0.5px solid var(--border);border-radius:12px;padding:1.1rem;border-left:3px solid var(--burg);transition:border-left-color .15s,transform .1s}
+.client-card:hover{border-left-color:var(--red);transform:translateY(-1px)}
+.cc-top{display:flex;align-items:center;gap:10px;margin-bottom:.85rem}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--pale);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--burg);font-size:14px;flex-shrink:0;border:0.5px solid var(--borderbrand)}
+.cc-name{font-size:13px;font-weight:500;color:var(--txt);margin:0;line-height:1.3}
+.cc-ig{font-size:11px;color:var(--muted);margin:0}
+.cc-pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.85rem}
+.pill{display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:500}
+.pill-plan{background:var(--pale);color:var(--burg)}
+.pill-month{background:var(--light);color:var(--muted)}
+.pill-up{background:var(--green-bg);color:#1a4a22}
+.pill-dn{background:#fcebeb;color:#6a1515}
+.pill-neu{background:var(--light);color:var(--muted)}
+.cc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.85rem}
+.cc-stat{background:var(--off);border-radius:6px;padding:6px 8px;text-align:center}
+.cc-stat-val{font-size:14px;font-weight:600;color:var(--txt)}
+.cc-stat-lbl{font-size:10px;color:var(--muted)}
+.cc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cc-date{font-size:10px;color:var(--muted);margin-top:.5rem;text-align:right}
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty i{font-size:40px;display:block;margin-bottom:.75rem;color:var(--border)}
+.empty p{font-size:13px}
+
+/* ── FORM VIEW ── */
+.form-wrap{max-width:700px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.form-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.form-header h2{font-size:1.1rem;font-weight:600;color:var(--txt)}
+.form-back{background:transparent;border:none;cursor:pointer;color:var(--muted);font-size:20px;display:flex;align-items:center}
+.form-back:hover{color:var(--burg)}
+.form-section{background:#fff;border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.fs-title{font-size:12px;font-weight:600;color:var(--burg);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem;padding-bottom:.6rem;border-bottom:0.5px solid var(--borderbrand);display:flex;align-items:center;gap:7px}
+.fs-title i{font-size:16px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem}
+.fg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:500;color:var(--txt)}
+.field label .req{color:var(--red)}
+.field input,.field select,.field textarea{padding:8px 11px;border:0.5px solid var(--border);border-radius:7px;font-size:13px;font-family:'Poppins',sans-serif;color:var(--txt);background:#fff;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(232,40,75,.07)}
+.field .hint{font-size:11px;color:var(--muted)}
+.field .err{font-size:11px;color:var(--red);display:none}
+.form-footer{display:flex;gap:10px;justify-content:flex-end;padding-top:1rem}
+
+/* ── TOAST ── */
+.toast{background:var(--burg);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:500;position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── REPORT PREVIEW ── */
+.preview-bar{background:#fff;border:0.5px solid var(--border);border-radius:10px;padding:.85rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.preview-bar p{font-size:13px;color:var(--muted)}
+.preview-bar strong{color:var(--txt)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="logo-box">E</div>
+    <h1>Elements Agency — Gestor de Reportes</h1>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-white btn-sm" onclick="showForm()">
+      <i class="ti ti-plus" aria-hidden="true"></i> Nuevo cliente
+    </button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<!-- ══════════════════════════ DASHBOARD VIEW -->
+<div class="view active" id="view-dash">
+<div class="dash-wrap">
+
+  <div class="dash-hero">
+    <div>
+      <h2>Panel de clientes</h2>
+      <p>Gestiona todos los reportes mensuales de tus clientes desde aquí</p>
+    </div>
+    <button class="btn btn-white" onclick="showForm()">
+      <i class="ti ti-plus" aria-hidden="true"></i> Nuevo cliente
+    </button>
+  </div>
+
+  <div class="summary-row" id="summary-row"></div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="search" placeholder="Buscar cliente o usuario..." oninput="renderDash()">
+    </div>
+    <select class="filter" id="filter-plan" onchange="renderDash()">
+      <option value="">Todos los planes</option>
+      <option>Presencia Digital</option>
+      <option>Crecimiento 360°</option>
+      <option>Redes + Ads</option>
+      <option>Scale & Convert</option>
+    </select>
+    <select class="filter" id="filter-sort" onchange="renderDash()">
+      <option value="recent">Más recientes</option>
+      <option value="name">Por nombre</option>
+      <option value="eng">Mayor engagement</option>
+    </select>
+  </div>
+
+  <div id="clients-area"></div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════ FORM VIEW -->
+<div class="view" id="view-form">
+<div class="form-wrap">
+
+  <div class="form-header">
+    <button class="form-back" onclick="showDash()" aria-label="Volver al panel">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i>
+    </button>
+    <h2 id="form-title">Nuevo cliente</h2>
+  </div>
+
+
+  <!-- API Box -->
+  <div style="background:#eaf3de;border:0.5px solid #b0d8b0;border-radius:10px;padding:1.1rem;margin-bottom:1rem">
+    <div style="font-size:13px;font-weight:600;color:#2d7a3a;margin-bottom:.5rem">
+      📡 Conectar Instagram API — importar métricas automáticamente
+    </div>
+    <p style="font-size:12px;color:#1a4a22;line-height:1.6;margin-bottom:.75rem">
+      Ingresa el Access Token del cliente para importar sus métricas directamente desde Instagram. Si no tienes el token, ingresa los datos manualmente abajo.
+    </p>
+    <div style="display:flex;align-items:center;gap:8px;padding:.6rem .85rem;background:#fff;border-radius:7px;border:0.5px solid #b0d8b0;margin-bottom:.75rem">
+      <div id="api-dot" style="width:8px;height:8px;border-radius:50%;background:#888;flex-shrink:0;transition:background .2s"></div>
+      <span id="api-status-txt" style="font-size:12px;color:#888">Sin conectar — ingresa el token para importar métricas</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:end">
+      <div class="field">
+        <label>Access Token de Instagram</label>
+        <input type="text" id="f-token" placeholder="IGAAOMbFx..." oninput="clearApiStatus()" style="font-size:12px;font-family:monospace">
+        <span class="hint">Generado en Meta for Developers · Válido 60 días en modo prueba</span>
+      </div>
+      <button id="btn-fetch" onclick="fetchInstagramData()" style="padding:8px 14px;border-radius:8px;background:#2d7a3a;color:#fff;border:none;font-family:Poppins,sans-serif;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;margin-bottom:18px">
+        ↓ Importar métricas
+      </button>
+    </div>
+    <div id="api-preview" style="display:none;margin-top:.75rem"></div>
+  </div>
+
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-user" aria-hidden="true"></i> Datos del cliente</div>
+    <div class="fg">
+      <div class="field">
+        <label>Nombre del cliente <span class="req">*</span></label>
+        <input type="text" id="f-name" placeholder="Ej: Extensiones Bella Hair">
+        <span class="err" id="err-name">Campo requerido</span>
+      </div>
+      <div class="field">
+        <label>Usuario Instagram</label>
+        <input type="text" id="f-ig" placeholder="@usuario">
+      </div>
+      <div class="field">
+        <label>Plan contratado</label>
+        <select id="f-plan">
+          <option>Presencia Digital</option>
+          <option>Crecimiento 360°</option>
+          <option>Redes + Ads</option>
+          <option>Scale & Convert</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Mes del reporte</label>
+        <select id="f-month">
+          <option>Enero 2026</option><option>Febrero 2026</option><option>Marzo 2026</option>
+          <option>Abril 2026</option><option selected>Mayo 2026</option><option>Junio 2026</option>
+          <option>Julio 2026</option><option>Agosto 2026</option><option>Septiembre 2026</option>
+          <option>Octubre 2026</option><option>Noviembre 2026</option><option>Diciembre 2026</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> Métricas del mes actual</div>
+    <div class="fg3">
+      <div class="field"><label>Seguidores totales</label><input type="number" id="f-seg" placeholder="4280" min="0"><span class="hint">Al cierre del mes</span></div>
+      <div class="field"><label>Nuevos seguidores</label><input type="number" id="f-new" placeholder="312" min="0"></div>
+      <div class="field"><label>Alcance total</label><input type="number" id="f-alc" placeholder="38420" min="0"></div>
+      <div class="field"><label>Impresiones</label><input type="number" id="f-imp" placeholder="142800" min="0"></div>
+      <div class="field"><label>Engagement %</label><input type="number" id="f-eng" placeholder="4.8" step="0.1" min="0" max="100"></div>
+      <div class="field"><label>DMs recibidos</label><input type="number" id="f-dms" placeholder="143" min="0"></div>
+      <div class="field"><label>Comentarios</label><input type="number" id="f-com" placeholder="312" min="0"></div>
+      <div class="field"><label>Guardados</label><input type="number" id="f-sav" placeholder="892" min="0"></div>
+      <div class="field"><label>Compartidos</label><input type="number" id="f-shr" placeholder="421" min="0"></div>
+      <div class="field"><label>Leads generados</label><input type="number" id="f-leads" placeholder="67" min="0"><span class="hint">DMs con intención de compra</span></div>
+      <div class="field"><label>Conversiones</label><input type="number" id="f-conv" placeholder="23" min="0"><span class="hint">Clientes que compraron</span></div>
+      <div class="field"><label>Publicaciones</label><input type="number" id="f-posts" placeholder="22" min="0"></div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-history" aria-hidden="true"></i> Mes anterior (para comparativo)</div>
+    <div class="fg3">
+      <div class="field"><label>Seguidores</label><input type="number" id="h-seg" placeholder="3968"></div>
+      <div class="field"><label>Alcance</label><input type="number" id="h-alc" placeholder="31220"></div>
+      <div class="field"><label>Engagement %</label><input type="number" id="h-eng" placeholder="4.2" step="0.1"></div>
+      <div class="field"><label>Leads</label><input type="number" id="h-leads" placeholder="53"></div>
+      <div class="field"><label>Conversiones</label><input type="number" id="h-conv" placeholder="17"></div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-trophy" aria-hidden="true"></i> Top 3 publicaciones del mes</div>
+    <div id="posts-form"></div>
+  </div>
+
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-notes" aria-hidden="true"></i> Notas del estratega</div>
+    <div class="fg">
+      <div class="field"><label>¿Qué funcionó bien?</label><textarea id="f-good" rows="3" placeholder="Ej: Los Reels de transformación tuvieron 3x más alcance..."></textarea></div>
+      <div class="field"><label>¿Qué ajustamos el próximo mes?</label><textarea id="f-improve" rows="3" placeholder="Ej: Publicar más los jueves y viernes..."></textarea></div>
+      <div class="field"><label>Oportunidad identificada</label><textarea id="f-opp" rows="3" placeholder="Ej: Los testimonios en video generan el mejor ratio DM→lead..."></textarea></div>
+      <div class="field"><label>Recomendación para el cliente</label><textarea id="f-rec" rows="3" placeholder="Ej: Preparar sesión de contenido para la primera semana..."></textarea></div>
+    </div>
+  </div>
+
+
+  <!-- Meta Ads Section -->
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-ad-2" aria-hidden="true"></i> Meta Ads — Resumen del mes</div>
+    <div class="fg3">
+      <div class="field"><label>Inversión total ($)</label><input type="number" id="ads-inversion" placeholder="500.00" step="0.01" min="0"><span class="hint">Gasto total en anuncios</span></div>
+      <div class="field"><label>Alcance pagado</label><input type="number" id="ads-alcance" placeholder="15000" min="0"></div>
+      <div class="field"><label>Impresiones</label><input type="number" id="ads-imp" placeholder="45000" min="0"></div>
+      <div class="field"><label>Clics totales</label><input type="number" id="ads-clics" placeholder="320" min="0"></div>
+      <div class="field"><label>CTR %</label><input type="number" id="ads-ctr" placeholder="2.1" step="0.01" min="0"><span class="hint">Clics / Impresiones × 100</span></div>
+      <div class="field"><label>CPC ($)</label><input type="number" id="ads-cpc" placeholder="1.56" step="0.01" min="0"><span class="hint">Costo por clic</span></div>
+      <div class="field"><label>CPM ($)</label><input type="number" id="ads-cpm" placeholder="11.10" step="0.01" min="0"><span class="hint">Costo por 1,000 impresiones</span></div>
+      <div class="field"><label>Leads generados</label><input type="number" id="ads-leads" placeholder="42" min="0"></div>
+      <div class="field"><label>Costo por lead ($)</label><input type="number" id="ads-cpl" placeholder="11.90" step="0.01" min="0"></div>
+      <div class="field"><label>Conversiones</label><input type="number" id="ads-conv" placeholder="18" min="0"></div>
+      <div class="field"><label>Ingresos generados ($)</label><input type="number" id="ads-ingresos" placeholder="2500.00" step="0.01" min="0"><span class="hint">Para calcular el ROAS</span></div>
+      <div class="field"><label>Frecuencia</label><input type="number" id="ads-freq" placeholder="2.3" step="0.1" min="0"><span class="hint">Veces que vio el anuncio</span></div>
+    </div>
+  </div>
+
+  <!-- Campañas detalle -->
+  <div class="form-section">
+    <div class="fs-title"><i class="ti ti-layout-list" aria-hidden="true"></i> Detalle por campaña <span style="font-size:10px;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0"> — hasta 4 campañas</span></div>
+    <div id="campanas-form"></div>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="addCampana()" style="margin-top:.5rem">
+      <i class="ti ti-plus" aria-hidden="true"></i> Agregar campaña
+    </button>
+  </div>
+
+  <div class="form-footer">
+    <button class="btn btn-outline" onclick="loadDemo()"><i class="ti ti-player-play" aria-hidden="true"></i> Cargar demo</button>
+    <button class="btn btn-outline" onclick="showDash()">Cancelar</button>
+    <button class="btn btn-main" onclick="saveClient()"><i class="ti ti-check" aria-hidden="true"></i> Guardar cliente</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let clients = JSON.parse(localStorage.getItem('elements_v2_clients') || '[]');
+let editingId = null;
+
+function persist(){ localStorage.setItem('elements_v2_clients', JSON.stringify(clients)); }
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, icon='ti-check'){
+  const t = document.getElementById('toast');
+  t.innerHTML = `<i class="ti ${icon}" aria-hidden="true"></i> ${msg}`;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const n = id => { const v=parseFloat(document.getElementById(id)?.value); return isNaN(v)?0:v; };
+const g = id => document.getElementById(id)?.value?.trim()||'';
+const initials = name => name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const fmt = v => Number(v||0).toLocaleString('es-PA');
+
+function pillDelta(a, b, unit=''){
+  if(!b) return '<span class="pill pill-neu">Sin dato</span>';
+  const d=a-b, pct=((a-b)/b*100).toFixed(0);
+  const cl = d>0?'pill-up':d<0?'pill-dn':'pill-neu';
+  const prefix = d>0?'+':'';
+  return `<span class="pill ${cl}">${prefix}${unit==='%'?d.toFixed(1)+'pts':fmt(d)} (${prefix}${pct}%)</span>`;
+}
+
+// ── View switching ────────────────────────────────────────────────────────────
+function showDash(){
+  document.getElementById('view-form').classList.remove('active');
+  document.getElementById('view-dash').classList.add('active');
+  editingId = null;
+  renderDash();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showForm(id=null){
+  editingId = id;
+  document.getElementById('form-title').textContent = id ? 'Editar cliente' : 'Nuevo cliente';
+  clearForm();
+  if(id){
+    const c = clients.find(x=>x.id===id);
+    if(!c) return;
+    document.getElementById('f-name').value = c.name;
+    document.getElementById('f-ig').value = c.ig||'';
+    if(c.token) document.getElementById('f-token').value = c.token;
+    document.getElementById('f-plan').value = c.plan;
+    document.getElementById('f-month').value = c.month;
+    const fc = c.cur, fh = c.prev;
+    ['seg','new','alc','imp','eng','dms','com','sav','shr','leads','conv','posts'].forEach(k=>{
+      const el=document.getElementById('f-'+k); if(el) el.value=fc[k]||'';
+    });
+    ['seg','alc','eng','leads','conv'].forEach(k=>{
+      const el=document.getElementById('h-'+k); if(el) el.value=fh[k]||'';
+    });
+    if(c.posts){ c.posts.forEach((p,i)=>{
+      const t=document.getElementById(`p${i+1}-title`); if(t) t.value=p.title||'';
+      const ty=document.getElementById(`p${i+1}-type`); if(ty) ty.value=p.type||'Reel';
+      const e=document.getElementById(`p${i+1}-eng`); if(e) e.value=p.eng||'';
+    });}
+    if(c.ads){
+      const adsFields = ['inversion','alcance','imp','clics','ctr','cpc','cpm','leads','cpl','conv','ingresos','freq'];
+      adsFields.forEach(k=>{ const el=document.getElementById('ads-'+k); if(el) el.value=c.ads[k]||''; });
+    }
+    if(c.campanas && c.campanas.length){
+      clearCampanas();
+      c.campanas.forEach((camp,idx)=>{
+        addCampana();
+        const i=idx+1;
+        const setv=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v||''; };
+        setv(`c${i}-nombre`,camp.nombre); setv(`c${i}-inv`,camp.inv); setv(`c${i}-alc`,camp.alc);
+        setv(`c${i}-leads`,camp.leads); setv(`c${i}-cpl`,camp.cpl); setv(`c${i}-ctr`,camp.ctr);
+        setv(`c${i}-cpc`,camp.cpc);
+        if(document.getElementById(`c${i}-resultado`)) document.getElementById(`c${i}-resultado`).value=camp.resultado||'Leads';
+        if(document.getElementById(`c${i}-estado`)) document.getElementById(`c${i}-estado`).value=camp.estado||'Activa';
+      });
+    }
+    if(c.notes){
+      ['good','improve','opp','rec'].forEach(k=>{ const el=document.getElementById('f-'+k); if(el) el.value=c.notes[k]||''; });
+    }
+  }
+  document.getElementById('view-dash').classList.remove('active');
+  document.getElementById('view-form').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function clearForm(){
+  ['f-name','f-ig','f-token','f-seg','f-new','f-alc','f-imp','f-eng','f-dms','f-com','f-sav','f-shr','f-leads','f-conv','f-posts','h-seg','h-alc','h-eng','h-leads','h-conv','f-good','f-improve','f-opp','f-rec'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  ['ads-inversion','ads-alcance','ads-imp','ads-clics','ads-ctr','ads-cpc','ads-cpm','ads-leads','ads-cpl','ads-conv','ads-ingresos','ads-freq'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  clearCampanas();
+  document.getElementById('f-plan').value='Crecimiento 360°';
+  document.getElementById('f-month').value='Mayo 2026';
+  document.getElementById('err-name').style.display='none';
+  ['p1-title','p2-title','p3-title','p1-eng','p2-eng','p3-eng'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+}
+
+// ── Build posts form ──────────────────────────────────────────────────────────
+function buildPostsForm(){
+  const w = document.getElementById('posts-form');
+  if(!w) return;
+  w.innerHTML = [1,2,3].map(i=>`
+    <div style="background:var(--off);border:0.5px solid var(--border);border-radius:9px;padding:.9rem;margin-bottom:.6rem">
+      <div style="font-size:11px;font-weight:600;color:var(--burg);margin-bottom:.6rem">#${i} Publicación</div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem">
+        <div class="field"><label>Título</label><input type="text" id="p${i}-title" placeholder="Ej: Transformación extensiones largas"></div>
+        <div class="field"><label>Formato</label><select id="p${i}-type"><option>Reel</option><option>Carrusel</option><option>Imagen</option><option>Story</option></select></div>
+        <div class="field"><label>Engagement %</label><input type="number" id="p${i}-eng" placeholder="8.4" step="0.1" min="0"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Save client ───────────────────────────────────────────────────────────────
+function saveClient(){
+  const name = g('f-name');
+  if(!name){ document.getElementById('err-name').style.display='block'; document.getElementById('f-name').focus(); return; }
+  document.getElementById('err-name').style.display='none';
+
+  const client = {
+    id: editingId || Date.now().toString(),
+    name, ig: g('f-ig'), plan: g('f-plan'), month: g('f-month'),
+    createdAt: editingId ? (clients.find(c=>c.id===editingId)?.createdAt||new Date().toLocaleDateString('es-PA')) : new Date().toLocaleDateString('es-PA'),
+    updatedAt: new Date().toLocaleDateString('es-PA'),
+    cur:{ seg:n('f-seg'),newf:n('f-new'),alc:n('f-alc'),imp:n('f-imp'),eng:n('f-eng'),dms:n('f-dms'),com:n('f-com'),sav:n('f-sav'),shr:n('f-shr'),leads:n('f-leads'),conv:n('f-conv'),posts:n('f-posts') },
+    prev:{ seg:n('h-seg'),alc:n('h-alc'),eng:n('h-eng'),leads:n('h-leads'),conv:n('h-conv') },
+    ads:{
+      inversion: n('ads-inversion'), alcance: n('ads-alcance'), imp: n('ads-imp'),
+      clics: n('ads-clics'), ctr: n('ads-ctr'), cpc: n('ads-cpc'), cpm: n('ads-cpm'),
+      leads: n('ads-leads'), cpl: n('ads-cpl'), conv: n('ads-conv'),
+      ingresos: n('ads-ingresos'), freq: n('ads-freq'),
+      roas: n('ads-inversion')>0 ? (n('ads-ingresos')/n('ads-inversion')).toFixed(2) : 0
+    },
+    campanas: readCampanas(),
+    posts:[1,2,3].map(i=>({ title:g(`p${i}-title`),type:document.getElementById(`p${i}-type`)?.value||'Reel',eng:n(`p${i}-eng`) })).filter(p=>p.title||p.eng),
+    notes:{ good:g('f-good'),improve:g('f-improve'),opp:g('f-opp'),rec:g('f-rec') }
+  };
+
+  if(editingId) clients=clients.map(c=>c.id===editingId?client:c);
+  else clients.push(client);
+  persist();
+  showDash();
+  toast(editingId?`${name} actualizado`:`${name} guardado correctamente`);
+}
+
+// ── Delete client ─────────────────────────────────────────────────────────────
+function deleteClient(id){
+  const c=clients.find(x=>x.id===id);
+  if(!c||!confirm(`¿Eliminar a ${c.name}? Esta acción no se puede deshacer.`)) return;
+  clients=clients.filter(x=>x.id!==id);
+  persist(); renderDash();
+  toast('Cliente eliminado','ti-trash');
+}
+
+// ── Render dashboard ──────────────────────────────────────────────────────────
+function renderDash(){
+  const q=document.getElementById('search')?.value?.toLowerCase()||'';
+  const plan=document.getElementById('filter-plan')?.value||'';
+  const sort=document.getElementById('filter-sort')?.value||'recent';
+
+  let list=[...clients].filter(c=>{
+    const mq=c.name.toLowerCase().includes(q)||c.ig?.toLowerCase().includes(q);
+    const mp=!plan||c.plan===plan;
+    return mq&&mp;
+  });
+  if(sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='eng') list.sort((a,b)=>(b.cur.eng||0)-(a.cur.eng||0));
+  else list.sort((a,b)=>parseInt(b.id)-parseInt(a.id));
+
+  // Summary row
+  const totalClients=clients.length;
+  const totalLeads=clients.reduce((s,c)=>s+(c.cur.leads||0),0);
+  const totalConv=clients.reduce((s,c)=>s+(c.cur.conv||0),0);
+  const avgEng=clients.length?( clients.reduce((s,c)=>s+(parseFloat(c.cur.eng)||0),0)/clients.length).toFixed(1):0;
+  document.getElementById('summary-row').innerHTML=`
+    <div class="sum-card"><div class="sum-val">${totalClients}</div><div class="sum-lbl">Clientes activos</div></div>
+    <div class="sum-card"><div class="sum-val">${fmt(totalLeads)}</div><div class="sum-lbl">Leads totales del mes</div></div>
+    <div class="sum-card"><div class="sum-val">${fmt(totalConv)}</div><div class="sum-lbl">Conversiones del mes</div></div>
+    <div class="sum-card"><div class="sum-val">${avgEng}%</div><div class="sum-lbl">Engagement promedio</div></div>`;
+
+  const area=document.getElementById('clients-area');
+  if(!list.length){
+    area.innerHTML=`<div class="empty"><i class="ti ti-users" aria-hidden="true"></i><p>${clients.length?'No se encontraron clientes con ese filtro.':'Aún no tienes clientes. ¡Crea el primero!'}</p></div>`;
+    return;
+  }
+
+  area.innerHTML=`<div class="clients-grid">${list.map(c=>{
+    const engDelta=c.cur.eng>c.prev.eng?'↑':'↓';
+    const engColor=c.cur.eng>c.prev.eng?'var(--green)':'#b33a3a';
+    return `<div class="client-card">
+      <div class="cc-top">
+        <div class="avatar">${initials(c.name)}</div>
+        <div><p class="cc-name">${c.name}</p><p class="cc-ig">${c.ig||'Sin usuario IG'}</p></div>
+      </div>
+      <div class="cc-pills">
+        <span class="pill pill-plan">${c.plan}</span>
+        <span class="pill pill-month">${c.month}</span>
+        ${c.hasApi?'<span style="display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:500;background:#eaf3de;color:#1a4a22">📡 API</span>':'<span style="display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:500;background:#f0f0f0;color:#888">✎ Manual</span>'}
+        <span style="display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:500;background:${c.hasApi?'#eaf3de':'#f0f0f0'};color:${c.hasApi?'#1a4a22':'#888'}">${c.hasApi?'📡 API':'✎ Manual'}</span>
+      </div>
+      <div class="cc-stats">
+        <div class="cc-stat"><div class="cc-stat-val">${fmt(c.cur.seg)}</div><div class="cc-stat-lbl">Seguidores</div></div>
+        <div class="cc-stat"><div class="cc-stat-val" style="color:${engColor}">${parseFloat(c.cur.eng||0).toFixed(1)}% ${engDelta}</div><div class="cc-stat-lbl">Engagement</div></div>
+        <div class="cc-stat"><div class="cc-stat-val">${fmt(c.cur.conv)}</div><div class="cc-stat-lbl">Conversiones</div></div>
+      </div>
+      <div class="cc-actions">
+        ${c.hasApi?`<button class='btn btn-sm' style='background:#2d7a3a;color:#fff' onclick='refreshClient("${c.id}")'>↻ Actualizar</button>`:''}
+        ${c.hasApi?`<button onclick="refreshClient('${c.id}')" style="padding:6px 12px;border-radius:8px;background:#2d7a3a;color:#fff;border:none;font-family:Poppins,sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px">↻ Actualizar</button>`:''}
+        <button class="btn btn-main btn-sm" onclick="downloadReport('${c.id}')"><i class="ti ti-download" aria-hidden="true"></i> Descargar</button>
+        <button class="btn btn-ghost btn-sm" onclick="showForm('${c.id}')"><i class="ti ti-edit" aria-hidden="true"></i> Editar</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteClient('${c.id}')" aria-label="Eliminar cliente"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+      <div class="cc-date">Actualizado: ${c.updatedAt}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ── Generate report HTML ──────────────────────────────────────────────────────
+
+
+
+
+// ── Auto Analysis Generator ───────────────────────────────────────────────────
+function generateAnalysis(c) {
+  const cur = c.cur, prev = c.prev, ads = c.ads || {};
+  const results = [];
+
+  // 1. Seguidores
+  const newf = cur.newf || 0;
+  const growthRate = prev.seg > 0 ? ((cur.seg - prev.seg) / prev.seg * 100).toFixed(1) : 0;
+  if (newf > 0) {
+    const quality = newf > 300 ? 'excelente' : newf > 150 ? 'bueno' : 'moderado';
+    results.push({
+      type: newf > 150 ? 'good' : 'info',
+      icon: '👥',
+      title: 'Crecimiento de seguidores',
+      text: `Ganaste ${newf.toLocaleString()} seguidores nuevos este mes — un crecimiento ${quality} de ${growthRate}%. ${newf > 300 ? 'Tu estrategia de contenido está atrayendo nueva audiencia con fuerza.' : newf > 150 ? 'El crecimiento es constante. Aumentar la frecuencia de Reels puede acelerar este número.' : 'Para acelerar el crecimiento, considera colaboraciones con micro-influencers o más contenido viral.'}`
+    });
+  }
+
+  // 2. Engagement
+  const engDiff = parseFloat(cur.eng || 0) - parseFloat(prev.eng || 0);
+  const engVal = parseFloat(cur.eng || 0);
+  const engLevel = engVal >= 5 ? 'excelente' : engVal >= 3 ? 'bueno' : engVal >= 1.5 ? 'promedio' : 'bajo';
+  const engColor = engVal >= 3 ? 'good' : engVal >= 1.5 ? 'warn' : 'bad';
+  results.push({
+    type: engVal >= 3 ? 'good' : engVal >= 1.5 ? 'warn' : 'bad',
+    icon: '❤️',
+    title: 'Engagement rate',
+    text: `Tu engagement es de ${engVal.toFixed(1)}% — nivel ${engLevel} ${engDiff > 0 ? `(↑ subió ${Math.abs(engDiff).toFixed(1)} puntos vs el mes anterior)` : engDiff < 0 ? `(↓ bajó ${Math.abs(engDiff).toFixed(1)} puntos vs el mes anterior)` : '(sin cambio vs mes anterior)'}. ${
+      engVal >= 5 ? 'Esto es sobresaliente — tu audiencia está muy conectada con el contenido. Mantén el ritmo.' :
+      engVal >= 3 ? 'Tu audiencia responde bien al contenido. Para seguir creciendo, aumenta las publicaciones interactivas (polls, preguntas, carruseles educativos).' :
+      engVal >= 1.5 ? 'El engagement está en zona de mejora. Revisa qué tipo de contenido generó más interacciones y produce más de ese formato.' :
+      'El engagement necesita atención urgente. Prioriza contenido que invite a comentar, guardar y compartir — evita publicaciones solo informativas.'
+    }`
+  });
+
+  // 3. Alcance
+  const alcDiff = (cur.alc || 0) - (prev.alc || 0);
+  const alcPct = prev.alc > 0 ? ((alcDiff / prev.alc) * 100).toFixed(0) : 0;
+  if (cur.alc > 0) {
+    results.push({
+      type: alcDiff >= 0 ? 'good' : 'warn',
+      icon: '👁️',
+      title: 'Alcance orgánico',
+      text: `Tu contenido llegó a ${cur.alc.toLocaleString()} personas este mes${alcDiff !== 0 ? ` — ${alcDiff > 0 ? 'un aumento' : 'una reducción'} del ${Math.abs(alcPct)}% vs el mes anterior` : ''}. ${
+        alcDiff > 5000 ? 'El alcance creció significativamente. Los Reels y el contenido compartible son los principales responsables de este resultado.' :
+        alcDiff >= 0 ? 'El alcance se mantiene estable. Para ampliarlo, prioriza Reels de 7-15 segundos con ganchos visuales en el primer frame.' :
+        'El alcance bajó este mes. Revisa la frecuencia de publicación y asegúrate de publicar en los días de mayor actividad de tu audiencia.'
+      }`
+    });
+  }
+
+  // 4. Funnel / Conversión
+  const convRate = cur.leads > 0 ? (cur.conv / cur.leads * 100).toFixed(1) : 0;
+  const dmsRate = cur.dms > 0 ? (cur.leads / cur.dms * 100).toFixed(1) : 0;
+  if (cur.leads > 0) {
+    results.push({
+      type: parseFloat(convRate) >= 30 ? 'good' : parseFloat(convRate) >= 15 ? 'info' : 'warn',
+      icon: '🎯',
+      title: 'Conversión de leads',
+      text: `De cada 100 leads calificados, ${convRate} se convirtieron en clientes — una tasa de cierre del ${convRate}%. ${
+        parseFloat(convRate) >= 40 ? 'Excelente tasa de cierre. El proceso de seguimiento y la propuesta de valor están funcionando muy bien.' :
+        parseFloat(convRate) >= 25 ? 'Buena tasa de conversión. Para mejorarla, asegúrate de responder los DMs en menos de 2 horas y tener un flujo de seguimiento automatizado.' :
+        parseFloat(convRate) >= 10 ? 'La tasa de conversión tiene espacio de mejora. Revisa el proceso de respuesta a leads y considera automatizar el seguimiento con una secuencia de mensajes.' :
+        'La tasa de conversión es baja. Es posible que los leads no estén suficientemente calificados o que el proceso de cierre necesite ajustes.'
+      } El ${dmsRate}% de los DMs recibidos se convirtieron en leads calificados.`
+    });
+  }
+
+  // 5. Meta Ads analysis
+  if (ads && parseFloat(ads.inversion || 0) > 0) {
+    const ctr = parseFloat(ads.ctr || 0);
+    const cpl = parseFloat(ads.cpl || 0);
+    const roas = parseFloat(ads.roas || 0);
+
+    const ctrStatus = ctr >= 2 ? 'good' : ctr >= 1 ? 'warn' : 'bad';
+    const roasStatus = roas >= 3 ? 'good' : roas >= 1.5 ? 'warn' : roas > 0 ? 'bad' : 'info';
+
+    results.push({
+      type: ctrStatus,
+      icon: '📢',
+      title: 'Rendimiento de anuncios (CTR)',
+      text: `El CTR de tus campañas es de ${ctr.toFixed(2)}% ${ctr >= 2 ? '— por encima del promedio recomendado (2%). Tus creativos están generando interés y motivando el clic.' : ctr >= 1 ? '— cerca del promedio. Prueba variaciones de imagen/video con ganchos más directos para mejorar este número.' : '— por debajo del promedio recomendado. Los creativos necesitan revisión urgente. Testea nuevos formatos y copies más directos.'} Con una inversión de $${parseFloat(ads.inversion).toFixed(2)}, generaste ${ads.leads || 0} leads a un costo de $${cpl.toFixed(2)} por lead.`
+    });
+
+    if (roas > 0) {
+      results.push({
+        type: roasStatus,
+        icon: '💰',
+        title: 'Retorno de inversión (ROAS)',
+        text: `Por cada $1 invertido en anuncios, obtuviste $${roas} de retorno — un ROAS de ${roas}x. ${
+          roas >= 4 ? 'Excelente retorno. Las campañas están generando un ROI muy positivo. Considera aumentar el presupuesto en las campañas con mejor rendimiento.' :
+          roas >= 2 ? 'Buen retorno de inversión. Las campañas son rentables. Optimiza las audiencias y creativos para seguir mejorando.' :
+          roas >= 1 ? 'El retorno cubre la inversión pero hay margen de mejora. Revisa la segmentación y los creativos de las campañas con menor rendimiento.' :
+          'El retorno está por debajo de la inversión. Es necesario revisar la estrategia de campañas, audiencias y creativos.'
+        }`
+      });
+    }
+  }
+
+  return results;
+}
+
+
+// ── Auto Insights Generator ───────────────────────────────────────────────────
+function generateAutoInsights(c) {
+  const cur = c.cur, prev = c.prev, ads = c.ads || {};
+  const insights = [];
+  const mNext = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const mIdx = mNext.findIndex(m=>c.month.startsWith(m));
+  const nextMonth = mNext[(mIdx+1)%12];
+
+  // ── LO QUE FUNCIONÓ BIEN ──────────────────────────────────────────────────
+  const wins = [];
+
+  // Best engagement signal
+  if(parseFloat(cur.eng||0) > parseFloat(prev.eng||0)) {
+    wins.push('el engagement subió '+Math.abs(parseFloat(cur.eng)-parseFloat(prev.eng||0)).toFixed(1)+' puntos — el contenido está conectando mejor con la audiencia');
+  }
+  // Follower growth
+  if((cur.newf||0) > 200) wins.push('se ganaron '+Number(cur.newf).toLocaleString()+' nuevos seguidores, superando el objetivo de crecimiento mensual');
+  else if((cur.newf||0) > 0) wins.push('se sumaron '+Number(cur.newf).toLocaleString()+' nuevos seguidores este mes');
+  // Lead growth
+  if((cur.leads||0) > (prev.leads||0) && (prev.leads||0) > 0) wins.push('los leads crecieron un '+((cur.leads-prev.leads)/prev.leads*100).toFixed(0)+'% vs el mes anterior');
+  // Conversion growth
+  if((cur.conv||0) > (prev.conv||0) && (prev.conv||0) > 0) wins.push('las conversiones aumentaron '+((cur.conv-prev.conv)/prev.conv*100).toFixed(0)+'% — el embudo de ventas está funcionando');
+  // Reach growth
+  if((cur.alc||0) > (prev.alc||0) && (prev.alc||0) > 0) wins.push('el alcance orgánico creció un '+((cur.alc-prev.alc)/prev.alc*100).toFixed(0)+'%');
+  // Saves
+  if((cur.sav||0) > 500) wins.push('los guardados superaron los '+Number(cur.sav).toLocaleString()+' — señal de que el contenido educativo tiene alto valor percibido');
+  // Ads CTR
+  if(parseFloat(ads.ctr||0) >= 2) wins.push('el CTR de los anuncios fue de '+parseFloat(ads.ctr).toFixed(2)+'%, por encima del promedio recomendado');
+  // ROAS
+  if(parseFloat(ads.roas||0) >= 2) wins.push('el ROAS de '+ads.roas+'x indica un retorno positivo sobre la inversión publicitaria');
+
+  if(wins.length > 0) {
+    insights.push({
+      type: 'g',
+      label: '✓ Lo que funcionó bien este mes:',
+      text: wins.slice(0,3).map((w,i) => (i===0?w.charAt(0).toUpperCase()+w.slice(1):w)).join('; ') + '.'
+    });
+  }
+
+  // ── AJUSTES PARA EL PRÓXIMO MES ──────────────────────────────────────────
+  const adjustments = [];
+
+  // Low engagement
+  if(parseFloat(cur.eng||0) < 3) adjustments.push('aumentar publicaciones interactivas (polls, carruseles con preguntas, quizzes) para subir el engagement por encima del 3%');
+  else if(parseFloat(cur.eng||0) < parseFloat(prev.eng||0)) adjustments.push('el engagement bajó este mes — revisar los formatos publicados y priorizar Reels y carruseles que históricamente generaron más interacción');
+  // Low reach
+  if((cur.alc||0) < (prev.alc||0)) adjustments.push('el alcance bajó — incrementar la frecuencia de Reels a 3-4 por semana y usar audios en tendencia para ampliar la distribución orgánica');
+  // Low DM conversion
+  const dmsRate = cur.dms>0?(cur.leads/cur.dms*100):0;
+  if(dmsRate < 20 && cur.dms > 0) adjustments.push('mejorar el proceso de respuesta a DMs — actualmente el '+dmsRate.toFixed(0)+'% de mensajes se convierte en lead; implementar un guión de respuesta + automatización puede subir este número');
+  // Low CTR
+  if(parseFloat(ads.ctr||0) > 0 && parseFloat(ads.ctr||0) < 1.5) adjustments.push('los creativos de anuncios necesitan mejora — el CTR de '+parseFloat(ads.ctr).toFixed(2)+'% está por debajo del objetivo; probar nuevos formatos de imagen/video y copies más directos');
+  // Few posts
+  if((cur.posts||0) < 15) adjustments.push('aumentar el volumen de publicaciones a mínimo 20 piezas mensuales para mantener consistencia en el algoritmo');
+  // Default adjustment
+  if(adjustments.length === 0) adjustments.push('mantener la frecuencia de publicación actual y profundizar en los formatos con mejor rendimiento del mes');
+
+  insights.push({
+    type: 'w',
+    label: '⚡ Ajustes para '+nextMonth+':',
+    text: adjustments.slice(0,2).map((a,i) => (i===0?a.charAt(0).toUpperCase()+a.slice(1):a)).join('. ') + '.'
+  });
+
+  // ── OPORTUNIDAD IDENTIFICADA ──────────────────────────────────────────────
+  const opps = [];
+
+  // High save rate = educational content works
+  if((cur.sav||0) > 300) opps.push('el alto número de guardados indica que el contenido educativo tiene gran valor — crear una serie mensual de carruseles "tips de experto" puede generar guardados recurrentes y posicionamiento de autoridad');
+  // High DM rate
+  if((cur.dms||0) > 100) opps.push('el volumen de DMs es alto ('+Number(cur.dms).toLocaleString()+' mensajes) — implementar un chatbot o flujo de automatización puede convertir más consultas en leads sin aumentar el tiempo de respuesta manual');
+  // Good conversion rate
+  const convRate2 = cur.leads>0?(cur.conv/cur.leads*100):0;
+  if(convRate2 >= 30) opps.push('la tasa de cierre del '+convRate2.toFixed(0)+'% es fuerte — considera aumentar el presupuesto de Meta Ads para traer más leads y capitalizar el proceso de ventas que ya funciona');
+  // Growing followers
+  if((cur.newf||0) > 200) opps.push('el crecimiento de seguidores abre la puerta a campañas de reconocimiento de marca más amplias — es buen momento para ampliar el alcance a nuevas provincias');
+  // Default opportunity
+  if(opps.length === 0) opps.push('los testimonios en video de clientes reales tienen el mayor potencial de conversión en este tipo de negocio — planificar al menos 2-3 testimonios para '+nextMonth+' puede mejorar significativamente el ratio DM→lead');
+
+  insights.push({
+    type: 'i',
+    label: '★ Oportunidad para '+nextMonth+':',
+    text: opps[0].charAt(0).toUpperCase() + opps[0].slice(1) + '.'
+  });
+
+  // ── RECOMENDACIÓN PRINCIPAL ───────────────────────────────────────────────
+  let rec = '';
+  // Priority based on what needs most attention
+  if(parseFloat(cur.eng||0) < 2) {
+    rec = 'La prioridad de '+nextMonth+' es aumentar el engagement. Planificar al menos 8 publicaciones interactivas (polls, preguntas, antes/después) y reducir las imágenes estáticas al mínimo.';
+  } else if((cur.leads||0) < 20) {
+    rec = 'La prioridad de '+nextMonth+' es la generación de leads. Activar o reforzar la campaña de Meta Ads con objetivo de leads y optimizar el CTA en las publicaciones orgánicas.';
+  } else if(parseFloat(ads.ctr||0) > 0 && parseFloat(ads.ctr||0) < 1.5) {
+    rec = 'La prioridad de '+nextMonth+' es mejorar los creativos de anuncios. Testear al menos 3 variaciones de imagen/video con copies diferentes para identificar el formato de mayor conversión.';
+  } else if((cur.newf||0) < 100) {
+    rec = 'La prioridad de '+nextMonth+' es acelerar el crecimiento de seguidores. Publicar 3-4 Reels semanales con audios en tendencia y considerar una colaboración con un micro-influencer del nicho.';
+  } else {
+    rec = 'El negocio está en buena dirección digital. La prioridad de '+nextMonth+' es mantener la consistencia, profundizar en el formato de mayor rendimiento y preparar contenido para fechas especiales del mes.';
+  }
+
+  // Add manual notes if they exist
+  if(c.notes && c.notes.rec) rec = c.notes.rec;
+
+  insights.push({
+    type: 'i',
+    label: '→ Recomendación principal:',
+    text: rec
+  });
+
+  return insights;
+}
+
+function generateReportHTML(c){
+  const fmtN = v => Number(v||0).toLocaleString('es-PA');
+  const mNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const sNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const mIdx = mNames.findIndex(m=>c.month.startsWith(m));
+  const prev = sNames[(mIdx-1+12)%12];
+  const curr = sNames[mIdx]||c.month.split(' ')[0];
+  const convRate = c.cur.leads>0?(c.cur.conv/c.cur.leads*100).toFixed(1):0;
+  const fmax = c.cur.imp||c.cur.alc*3||1;
+
+  // ── ADS SECTION ──
+  let adsHTML = '';
+  if(c.ads && parseFloat(c.ads.inversion||0)>0){
+    const a = c.ads;
+    const roasCard = parseFloat(a.ingresos||0)>0
+      ? '<div class="kc" style="border-top:3px solid #2d7a3a"><div class="kl">ROAS</div><div class="kv" style="color:#2d7a3a">'+parseFloat(a.roas||0)+'x</div><div class="kd up">retorno inversión</div></div>' : '';
+    const freqCard = parseFloat(a.freq||0)>0
+      ? '<div class="kc"><div class="kl">Frecuencia</div><div class="kv">'+parseFloat(a.freq||0).toFixed(1)+'</div><div class="kd up">veces/persona</div></div>' : '';
+    const ctrClass = parseFloat(a.ctr||0)>=2?'up':'dn';
+    const ctrLabel = parseFloat(a.ctr||0)>=2?'↑ Buen CTR':'↓ Mejorar CTR';
+    adsHTML = '<div class="sl">Meta Ads — Resumen del mes</div>' +
+      '<div class="kg" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-bottom:1.5rem">' +
+      '<div class="kc o"><div class="kl">Inversión total</div><div class="kv">$'+parseFloat(a.inversion||0).toFixed(2)+'</div><div class="kd up">presupuesto ejecutado</div></div>' +
+      '<div class="kc"><div class="kl">Alcance pagado</div><div class="kv">'+fmtN(a.alcance)+'</div><div class="kd up">personas alcanzadas</div></div>' +
+      '<div class="kc"><div class="kl">Impresiones</div><div class="kv">'+fmtN(a.imp)+'</div><div class="kd up">vistas totales</div></div>' +
+      '<div class="kc r"><div class="kl">CTR</div><div class="kv">'+parseFloat(a.ctr||0).toFixed(2)+'%</div><div class="kd '+ctrClass+'">'+ctrLabel+'</div></div>' +
+      '<div class="kc r"><div class="kl">CPC</div><div class="kv">$'+parseFloat(a.cpc||0).toFixed(2)+'</div><div class="kd up">costo por clic</div></div>' +
+      '<div class="kc r"><div class="kl">CPM</div><div class="kv">$'+parseFloat(a.cpm||0).toFixed(2)+'</div><div class="kd up">por mil impresiones</div></div>' +
+      '<div class="kc"><div class="kl">Leads de ads</div><div class="kv">'+fmtN(a.leads)+'</div><div class="kd up">desde campañas</div></div>' +
+      '<div class="kc"><div class="kl">Costo por lead</div><div class="kv">$'+parseFloat(a.cpl||0).toFixed(2)+'</div><div class="kd up">CPL</div></div>' +
+      roasCard + freqCard + '</div>';
+  }
+
+  // ── CAMPAÑAS SECTION ──
+  let campHTML = '';
+  if(c.campanas && c.campanas.length){
+    const rows = c.campanas.map(camp=>{
+      const sbg = camp.estado==='Activa'?'#eaf3de':camp.estado==='Pausada'?'#faeeda':'#f0f0f0';
+      const stc = camp.estado==='Activa'?'#1a4a22':camp.estado==='Pausada'?'#854F0B':'#888';
+      return '<tr>' +
+        '<td style="font-weight:500">'+(camp.nombre||'Sin nombre')+'</td>' +
+        '<td>$'+parseFloat(camp.inv||0).toFixed(2)+'</td>' +
+        '<td>'+fmtN(camp.alc)+'</td>' +
+        '<td style="font-weight:500;color:#880d1f">'+camp.leads+'</td>' +
+        '<td>$'+parseFloat(camp.cpl||0).toFixed(2)+'</td>' +
+        '<td>'+parseFloat(camp.ctr||0).toFixed(2)+'%</td>' +
+        '<td><span class="pill" style="background:'+sbg+';color:'+stc+'">'+camp.estado+'</span></td>' +
+        '</tr>';
+    }).join('');
+    campHTML = '<div class="sl">Detalle por campaña</div>' +
+      '<div class="card"><div class="ct">Rendimiento individual de campañas</div>' +
+      '<table><thead><tr><th>Campaña</th><th>Inversión</th><th>Alcance</th><th>Leads</th><th>CPL</th><th>CTR</th><th>Estado</th></tr></thead>' +
+      '<tbody>'+rows+'</tbody></table></div>';
+  }
+
+  // ── FUNNEL ──
+  const funnelSteps = [
+    ['Impresiones', c.cur.imp||c.cur.alc*3||0, '#880d1f'],
+    ['Alcance real', c.cur.alc, '#a8152a'],
+    ['Interacciones', Math.round(c.cur.alc*c.cur.eng/100), '#e8284b'],
+    ['DMs / Comentarios', (c.cur.dms||0)+(c.cur.com||0), '#f4461a'],
+    ['Leads calificados', c.cur.leads, '#fc5d3e'],
+    ['Conversiones', c.cur.conv, '#fd921f'],
+  ];
+  const funnelHTML = funnelSteps.map(([l,v,col])=>
+    '<div class="fr"><div class="fl">'+l+'</div>' +
+    '<div class="ft"><div class="ff" style="width:'+Math.max(4,Math.round((v||0)/fmax*100))+'%;background:'+col+'">'+fmtN(v||0)+'</div></div>' +
+    '<div class="fn">'+fmtN(v||0)+'</div></div>'
+  ).join('');
+
+  // ── POSTS ──
+  let postsHTML = '';
+  if(c.posts && c.posts.length){
+    const colors = ['#880d1f','#e8284b','#fc5d3e'];
+    const icons = {Reel:'▶',Carrusel:'⊞',Imagen:'◻',Story:'◎'};
+    postsHTML = '<div class="sl">Top publicaciones del mes</div><div class="card"><div class="ct">Mayor engagement del mes</div><div class="post-list">' +
+      c.posts.map((p,i)=>
+        '<div class="post-item">' +
+        '<div class="prk" style="background:'+(colors[i]||'#888')+'">'+(i+1)+'</div>' +
+        '<div class="pb"><div class="pt">'+(p.title||'Sin título')+'</div><div class="pm">'+(icons[p.type]||'●')+' '+p.type+'</div></div>' +
+        '<div class="pe">'+parseFloat(p.eng||0).toFixed(1)+'%</div>' +
+        '</div>'
+      ).join('') + '</div></div>';
+  }
+
+  // ── COMPARE TABLE ──
+  const compareRows = [
+    ['Seguidores', c.prev.seg, c.cur.seg, ''],
+    ['Alcance', c.prev.alc, c.cur.alc, ''],
+    ['Engagement %', c.prev.eng, c.cur.eng, '%'],
+    ['Leads', c.prev.leads, c.cur.leads, ''],
+    ['Conversiones', c.prev.conv, c.cur.conv, ''],
+  ].map(([l,a,b,unit])=>{
+    const av=parseFloat(a||0), bv=parseFloat(b||0), d=bv-av;
+    const pct = av>0?((bv-av)/av*100).toFixed(0):0;
+    const cl = d>0?'pu':d<0?'pd':'pn';
+    const pref = d>0?'+':'';
+    return '<tr><td>'+l+'</td><td>'+(unit==='%'?av.toFixed(1)+'%':fmtN(av))+'</td><td>'+(unit==='%'?bv.toFixed(1)+'%':fmtN(bv))+'</td>' +
+      '<td><span class="pill '+cl+'">'+pref+(unit==='%'?d.toFixed(1)+'pts':fmtN(d))+' ('+pref+pct+'%)</span></td></tr>';
+  }).join('');
+
+
+  // ── ANALYSIS SECTION ──
+  const analysisData = generateAnalysis(c);
+  let analysisHTML = '';
+  if(analysisData.length > 0){
+    const bgMap = { good: '#eaf3de', warn: '#faeeda', bad: '#fcebeb', info: '#fdf0f2' };
+    const borderMap = { good: '#2d7a3a', warn: '#854F0B', bad: '#b33a3a', info: '#880d1f' };
+    analysisHTML = '<div class="sl">Análisis de resultados — ¿Cómo vamos?</div>' +
+      '<div class="card"><div class="ct">Interpretación de métricas para este mes</div>' +
+      '<div style="display:flex;flex-direction:column;gap:.75rem">' +
+      analysisData.map(item =>
+        '<div style="display:flex;gap:12px;align-items:flex-start;padding:.85rem 1rem;border-radius:0 10px 10px 0;background:'+(bgMap[item.type]||'#fdf0f2')+';border-left:3px solid '+(borderMap[item.type]||'#880d1f')+'">' +
+        '<div style="font-size:20px;flex-shrink:0;margin-top:1px">'+item.icon+'</div>' +
+        '<div><div style="font-size:12px;font-weight:600;color:#1a0508;margin-bottom:.25rem">'+item.title+'</div>' +
+        '<div style="font-size:12.5px;line-height:1.6;color:#1a0508">'+item.text+'</div></div>' +
+        '</div>'
+      ).join('') +
+      '</div></div>';
+  }
+
+
+  // ── INSIGHTS ──
+  // ── AUTO INSIGHTS ──
+  const autoInsights = generateAutoInsights(c);
+  let insightsHTML = '<div class="sl">Recomendaciones del estratega</div><div class="card"><div class="ct">Acciones clave para el próximo mes · '+c.month+'</div><div class="it">' +
+    autoInsights.map(i =>
+      '<div class="ii '+i.type+'"><p><strong>'+i.label+'</strong> '+i.text+'</p></div>'
+    ).join('') +
+    '</div></div>';
+
+  // ── API BADGE ──
+  const apiBadge = c.hasApi ? '<div style="display:inline-flex;align-items:center;gap:4px;background:#eaf3de;color:#1a4a22;font-size:10px;padding:2px 8px;border-radius:4px;margin-top:4px">📡 Datos importados desde Instagram API</div>' : '';
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reporte ${c.month} · ${c.name} · Elements Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"><\/script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:#f7f7f7;color:#1a0508}
+.wrap{max-width:860px;margin:0 auto;padding:2rem 1rem 3rem}
+.hdr{background:#880d1f;border-radius:14px;padding:1.5rem 2rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;position:relative;overflow:hidden}
+.hdr::after{content:'E';position:absolute;right:0;bottom:-2rem;font-size:160px;font-weight:700;color:rgba(255,255,255,.05);pointer-events:none;line-height:1}
+.hdr-l h1{font-size:1.4rem;font-weight:600;color:#fff;margin-bottom:.2rem}
+.hdr-l p{font-size:12px;color:#f0c0c8}
+.hdr-r{text-align:right}.hdr-r .cn{font-size:1.1rem;font-weight:600;color:#fff}
+.hdr-r .per{font-size:12px;color:#f0c0c8;margin-top:2px}.hdr-r .ig{font-size:11px;color:#f5d0d8;margin-top:4px}
+.no-print{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'Poppins',sans-serif;display:inline-flex;align-items:center;gap:6px}
+.bm{background:#880d1f;color:#fff}.bo{background:transparent;color:#880d1f;border:0.5px solid #e8c8cc}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem}
+.kc{background:#fff;border:0.5px solid #e8c8cc;border-radius:10px;padding:.85rem 1rem;border-top:3px solid #880d1f}
+.kc.r{border-top-color:#e8284b}.kc.o{border-top-color:#fd921f}
+.kl{font-size:11px;color:#888;margin-bottom:.2rem}.kv{font-size:20px;font-weight:600;color:#1a0508;line-height:1.1}
+.kd{font-size:11px;margin-top:.25rem;font-weight:500}.up{color:#2d7a3a}.dn{color:#b33a3a}
+.card{background:#fff;border:0.5px solid #e0e0e0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.ct{font-size:13px;font-weight:500;color:#1a0508;margin-bottom:.85rem}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1rem}
+.fn{display:flex;flex-direction:column;gap:7px}
+.fr{display:flex;align-items:center;gap:8px}
+.fl{font-size:11px;color:#888;width:130px;text-align:right;flex-shrink:0}
+.ft{flex:1;background:#f0f0f0;border-radius:5px;height:28px;overflow:hidden}
+.ff{height:28px;border-radius:5px;display:flex;align-items:center;padding-left:9px;font-size:11px;font-weight:500;color:#fff}
+.fnum{font-size:12px;font-weight:500;color:#1a0508;width:55px;flex-shrink:0}
+.post-list{display:flex;flex-direction:column;gap:7px}
+.post-item{display:flex;align-items:center;gap:10px;padding:.6rem .85rem;background:#f7f7f7;border-radius:8px;border:0.5px solid #e0e0e0}
+.prk{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.pb{flex:1;min-width:0}.pt{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm{font-size:11px;color:#888;margin-top:2px}
+.pe{font-size:14px;font-weight:600;color:#880d1f}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{padding:8px 10px;text-align:left;color:#888;font-weight:500;border-bottom:0.5px solid #f0f0f0;font-size:11px}
+td{padding:8px 10px;border-bottom:0.5px solid #f5f5f5;color:#1a0508}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.pu{background:#eaf3de;color:#1a4a22}.pd{background:#fcebeb;color:#6a1515}.pn{background:#f5f5f5;color:#888}
+.it{display:flex;flex-direction:column;gap:.5rem}
+.ii{display:flex;gap:9px;align-items:flex-start;padding:.7rem .9rem;border-radius:0 9px 9px 0}
+.ii.g{background:#eaf3de;border-left:3px solid #2d7a3a}.ii.w{background:#faeeda;border-left:3px solid #854F0B}.ii.i{background:#fdf0f2;border-left:3px solid #880d1f}
+.ii p{font-size:12.5px;line-height:1.55;color:#1a0508}.ii strong{font-weight:500}
+.sl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#888;margin:.75rem 0 .5rem;display:flex;align-items:center;gap:8px}
+.sl::after{content:'';flex:1;height:0.5px;background:#e0e0e0}
+.foot{text-align:center;font-size:11px;color:#888;margin-top:2rem;padding-top:1rem;border-top:0.5px solid #e0e0e0}
+@media print{.no-print{display:none!important}body{background:#fff}.wrap{padding:0;max-width:100%}.card,.kc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr">
+  <div class="hdr-l"><p>Reporte mensual · Elements Agency</p><h1>${c.name}</h1>${apiBadge}</div>
+  <div class="hdr-r"><div class="cn">${c.month}</div><div class="per">${c.plan}</div><div class="ig">${c.ig||''}</div></div>
+</div>
+<div class="no-print">
+  <button class="btn bm" onclick="window.print()">Imprimir / Guardar PDF</button>
+  <button class="btn bo" onclick="window.close()">← Cerrar</button>
+</div>
+
+<div class="sl">Métricas clave del mes</div>
+<div class="kg">
+  <div class="kc"><div class="kl">Seguidores</div><div class="kv">${fmtN(c.cur.seg)}</div><div class="kd up">+${fmtN(c.cur.newf)} este mes</div></div>
+  <div class="kc r"><div class="kl">Alcance</div><div class="kv">${fmtN(c.cur.alc)}</div><div class="kd ${c.cur.alc>c.prev.alc?'up':'dn'}">${c.cur.alc>c.prev.alc?'↑':'↓'} vs anterior</div></div>
+  <div class="kc r"><div class="kl">Engagement</div><div class="kv">${parseFloat(c.cur.eng||0).toFixed(1)}%</div><div class="kd ${c.cur.eng>c.prev.eng?'up':'dn'}">${c.cur.eng>c.prev.eng?'↑':'↓'} vs anterior</div></div>
+  <div class="kc o"><div class="kl">DMs recibidos</div><div class="kv">${fmtN(c.cur.dms)}</div><div class="kd up">mensajes directos</div></div>
+  <div class="kc o"><div class="kl">Guardados</div><div class="kv">${fmtN(c.cur.sav)}</div><div class="kd up">contenido de valor</div></div>
+  <div class="kc"><div class="kl">Leads</div><div class="kv">${fmtN(c.cur.leads)}</div><div class="kd ${c.cur.leads>c.prev.leads?'up':'dn'}">${c.cur.leads>c.prev.leads?'↑':'↓'} vs anterior</div></div>
+  <div class="kc"><div class="kl">Conversiones</div><div class="kv">${fmtN(c.cur.conv)}</div><div class="kd ${c.cur.conv>c.prev.conv?'up':'dn'}">${c.cur.conv>c.prev.conv?'↑':'↓'} vs anterior</div></div>
+  <div class="kc r"><div class="kl">Publicaciones</div><div class="kv">${fmtN(c.cur.posts)}</div><div class="kd up">piezas del mes</div></div>
+</div>
+
+<div class="sl">Embudo de conversión</div>
+<div class="card">
+  <div class="ct">De impresiones a clientes · ${c.month}</div>
+  <div class="fn">${funnelHTML}</div>
+  <p style="font-size:11px;color:#888;margin-top:.75rem;text-align:center">
+    Tasa de cierre: <strong style="color:#880d1f">${convRate}%</strong> de leads a cliente
+  </p>
+</div>
+
+<div class="g2">
+  <div class="card"><div class="ct">Leads y conversiones · ${prev} vs ${curr}</div>
+    <div style="position:relative;height:200px"><canvas id="ch1" role="img" aria-label="Leads y conversiones"></canvas></div>
+  </div>
+  <div class="card"><div class="ct">Engagement rate · ${prev} vs ${curr}</div>
+    <div style="position:relative;height:200px"><canvas id="ch2" role="img" aria-label="Engagement"></canvas></div>
+  </div>
+</div>
+
+${postsHTML}
+
+<div class="sl">Comparativo detallado</div>
+<div class="card"><div class="ct">${prev} vs ${curr} — resumen ejecutivo</div>
+  <table><thead><tr><th>Métrica</th><th>${prev}</th><th>${curr}</th><th>Variación</th></tr></thead>
+  <tbody>${compareRows}</tbody></table>
+</div>
+
+${analysisHTML}
+${adsHTML}
+${campHTML}
+${insightsHTML}
+
+<div class="foot">
+  Reporte generado por <strong>Elements Agency</strong> · Conexiones que inspiran · Panamá · ${c.month}<br>
+  Este documento es confidencial y está preparado exclusivamente para ${c.name}.
+</div>
+</div>
+<script>
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{family:'Poppins',size:11}},grid:{display:false}},y:{ticks:{font:{family:'Poppins',size:11}},grid:{color:'rgba(0,0,0,0.04)'}}}};
+new Chart(document.getElementById('ch1'),{type:'bar',data:{labels:['${prev}','${curr}'],datasets:[{label:'Leads',data:[${c.prev.leads},${c.cur.leads}],backgroundColor:['rgba(252,93,62,.3)','rgba(252,93,62,1)'],borderRadius:5},{label:'Conv.',data:[${c.prev.conv},${c.cur.conv}],backgroundColor:['rgba(136,13,31,.3)','rgba(136,13,31,1)'],borderRadius:5}]},options:{...base}});
+new Chart(document.getElementById('ch2'),{type:'bar',data:{labels:['${prev}','${curr}'],datasets:[{data:[${parseFloat(c.prev.eng||0)},${parseFloat(c.cur.eng||0)}],backgroundColor:['rgba(232,40,75,.3)','rgba(232,40,75,1)'],borderRadius:5}]},options:{...base,scales:{...base.scales,y:{...base.scales.y,ticks:{callback:v=>v.toFixed(1)+'%',font:{family:'Poppins',size:11}}}}}});
+<\/script>
+</body>
+</html>`;
+}
+
+
+// ── Download report ───────────────────────────────────────────────────────────
+function downloadReport(id){
+  const c=clients.find(x=>x.id===id);
+  if(!c) return;
+  const html=generateReportHTML(c);
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const slug=c.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');
+  a.download=`reporte-${slug}-${c.month.replace(' ','-').toLowerCase()}.html`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast(`Reporte de ${c.name} descargado`);
+}
+
+// ── Demo data ─────────────────────────────────────────────────────────────────
+function loadDemo(){
+  document.getElementById('f-name').value='Extensiones Bella Hair';
+  document.getElementById('f-ig').value='@bellahair.pty';
+  ['ads-inversion','ads-alcance','ads-imp','ads-clics','ads-ctr','ads-cpc','ads-cpm','ads-leads','ads-cpl','ads-conv','ads-ingresos','ads-freq'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  clearCampanas();
+  document.getElementById('f-plan').value='Crecimiento 360°';
+  document.getElementById('f-month').value='Mayo 2026';
+  const cur={seg:4280,new:312,alc:38420,imp:142800,eng:4.8,dms:143,com:312,sav:892,shr:421,leads:67,conv:23,posts:22};
+  Object.entries(cur).forEach(([k,v])=>{ const el=document.getElementById('f-'+k); if(el) el.value=v; });
+  const prev={seg:3968,alc:31220,eng:4.2,leads:53,conv:17};
+  Object.entries(prev).forEach(([k,v])=>{ const el=document.getElementById('h-'+k); if(el) el.value=v; });
+  const posts=[{title:'Transformación completa — extensiones largas naturales',type:'Reel',eng:8.4},{title:'Guía: cómo elegir extensiones según tu tipo de cabello',type:'Carrusel',eng:6.9},{title:'Testimonio — clienta satisfecha de Chiriquí',type:'Reel',eng:5.7}];
+  posts.forEach((p,i)=>{ document.getElementById(`p${i+1}-title`).value=p.title; document.getElementById(`p${i+1}-type`).value=p.type; document.getElementById(`p${i+1}-eng`).value=p.eng; });
+  document.getElementById('f-good').value='Los Reels de transformación generaron 3x más alcance que las imágenes estáticas.';
+  document.getElementById('f-improve').value='Publicar las piezas clave los jueves y viernes — mayor engagement en esos días.';
+  document.getElementById('f-opp').value='Los testimonios en video tienen el mayor ratio DM→lead (48%). Planificar 3 para junio.';
+  document.getElementById('f-rec').value='Preparar sesión de contenido para la primera semana de junio y activar campaña de leads.';
+}
+
+
+// ── Instagram API ─────────────────────────────────────────────────────────────
+function clearApiStatus(){
+  document.getElementById('api-dot').style.background='#888';
+  document.getElementById('api-status-txt').textContent='Sin conectar — ingresa el token arriba';
+  document.getElementById('api-status-txt').style.color='#888';
+  document.getElementById('api-preview').style.display='none';
+}
+
+async function fetchInstagramData(){
+  const token = (document.getElementById('f-token')?.value||'').trim();
+  if(!token){ toast('Ingresa el Access Token primero','ti-alert-circle'); return; }
+  
+  const btn = document.getElementById('btn-fetch');
+  const dot = document.getElementById('api-dot');
+  const statusTxt = document.getElementById('api-status-txt');
+  
+  btn.innerHTML = '<i class="ti ti-loader" aria-hidden="true"></i> Importando...';
+  btn.disabled = true;
+  dot.style.background = '#fd921f';
+  statusTxt.textContent = 'Conectando con Instagram...';
+  statusTxt.style.color = '#fd921f';
+
+  try {
+    const profileRes = await fetch(
+      `https://graph.instagram.com/me?fields=id,username,followers_count,media_count&access_token=${token}`
+    );
+    const profile = await profileRes.json();
+    if(profile.error) throw new Error(profile.error.message || 'Token inválido o expirado');
+
+    const insightsRes = await fetch(
+      `https://graph.instagram.com/${profile.id}/insights?metric=reach,impressions,profile_views&period=month&access_token=${token}`
+    );
+    const insights = await insightsRes.json();
+
+    const mediaRes = await fetch(
+      `https://graph.instagram.com/${profile.id}/media?fields=id,like_count,comments_count,saved&limit=20&access_token=${token}`
+    );
+    const media = await mediaRes.json();
+
+    let reach=0, impressions=0;
+    if(insights.data) insights.data.forEach(m=>{
+      const val = m.values?.[m.values.length-1]?.value || 0;
+      if(m.name==='reach') reach=val;
+      if(m.name==='impressions') impressions=val;
+    });
+
+    let likes=0,comments=0,saved=0,posts=0;
+    if(media.data) media.data.forEach(p=>{ likes+=p.like_count||0; comments+=p.comments_count||0; saved+=p.saved||0; posts++; });
+
+    const followers = profile.followers_count||0;
+    const engRate = (followers>0&&posts>0) ? (((likes+comments+saved)/posts/followers)*100).toFixed(2) : 0;
+
+    // Fill form
+    document.getElementById('f-seg').value = followers;
+    document.getElementById('f-alc').value = reach;
+    document.getElementById('f-imp').value = impressions;
+    document.getElementById('f-eng').value = engRate;
+    document.getElementById('f-com').value = comments;
+    document.getElementById('f-sav').value = saved;
+    document.getElementById('f-posts').value = posts;
+    if(!document.getElementById('f-ig').value) document.getElementById('f-ig').value = '@'+profile.username;
+    if(!document.getElementById('f-name').value) document.getElementById('f-name').value = profile.username;
+
+    dot.style.background = '#2d7a3a';
+    statusTxt.textContent = '✓ Conectado como @'+profile.username+' · Métricas importadas correctamente';
+    statusTxt.style.color = '#2d7a3a';
+
+    const preview = document.getElementById('api-preview');
+    preview.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px">'+
+      [['Seguidores',Number(followers).toLocaleString()],['Alcance',Number(reach).toLocaleString()],['Eng. rate',engRate+'%'],['Comentarios',Number(comments).toLocaleString()],['Guardados',Number(saved).toLocaleString()]].map(([l,v])=>
+        `<div style="background:#fff;border-radius:6px;padding:.5rem .75rem;text-align:center;border:0.5px solid #b0d8b0"><div style="font-size:15px;font-weight:600;color:#2d7a3a">${v}</div><div style="font-size:10px;color:#888">${l}</div></div>`
+      ).join('')+'</div>';
+    preview.style.display = 'block';
+
+    toast('¡Métricas importadas de @'+profile.username+'!','ti-brand-instagram');
+
+  } catch(err){
+    dot.style.background = '#b33a3a';
+    statusTxt.textContent = 'Error: '+(err.message||'Token inválido');
+    statusTxt.style.color = '#b33a3a';
+    toast('Error: '+err.message,'ti-alert-circle');
+  }
+
+  btn.innerHTML = '<i class="ti ti-download" aria-hidden="true"></i> Importar métricas';
+  btn.disabled = false;
+}
+
+
+async function refreshClient(id){
+  const c = clients.find(x=>x.id===id);
+  if(!c||!c.token){ toast('Sin token de API guardado'); return; }
+  toast('Actualizando desde Instagram...','ti-loader');
+  try {
+    const pr = await fetch(`https://graph.instagram.com/me?fields=id,username,followers_count&access_token=${c.token}`);
+    const p = await pr.json();
+    if(p.error) throw new Error(p.error.message);
+    const ir = await fetch(`https://graph.instagram.com/${p.id}/insights?metric=reach,impressions&period=month&access_token=${c.token}`);
+    const ins = await ir.json();
+    const mr = await fetch(`https://graph.instagram.com/${p.id}/media?fields=like_count,comments_count,saved&limit=20&access_token=${c.token}`);
+    const med = await mr.json();
+    let reach=0,imp=0; if(ins.data) ins.data.forEach(m=>{ const v=m.values?.[m.values.length-1]?.value||0; if(m.name==='reach')reach=v; if(m.name==='impressions')imp=v; });
+    let lk=0,cm=0,sv=0,ps=0; if(med.data) med.data.forEach(x=>{ lk+=x.like_count||0; cm+=x.comments_count||0; sv+=x.saved||0; ps++; });
+    const eng = p.followers_count>0&&ps>0?(((lk+cm+sv)/ps/p.followers_count)*100).toFixed(2):0;
+    const updated={...c,updatedAt:new Date().toLocaleDateString('es-PA'),cur:{...c.cur,seg:p.followers_count,alc:reach,imp:imp,eng:parseFloat(eng),com:cm,sav:sv,posts:ps}};
+    clients=clients.map(x=>x.id===id?updated:x); persist(); renderDash();
+    toast('Datos de @'+p.username+' actualizados','ti-brand-instagram');
+  } catch(e){ toast('Error: '+e.message,'ti-alert-circle'); }
+}
+
+
+// ── Instagram API ─────────────────────────────────────────────────────────────
+function clearApiStatus(){
+  const dot = document.getElementById('api-dot');
+  const txt = document.getElementById('api-status-txt');
+  if(dot){ dot.style.background='#888'; }
+  if(txt){ txt.textContent='Sin conectar — ingresa el token para importar métricas'; txt.style.color='#888'; }
+  const prev = document.getElementById('api-preview');
+  if(prev) prev.style.display='none';
+}
+
+async function fetchInstagramData(){
+  const tokenEl = document.getElementById('f-token');
+  const token = (tokenEl?.value||'').trim();
+  if(!token){ toast('Ingresa el Access Token primero','ti-alert-circle'); return; }
+
+  const btn = document.getElementById('btn-fetch');
+  const dot = document.getElementById('api-dot');
+  const txt = document.getElementById('api-status-txt');
+
+  if(btn){ btn.textContent='Importando...'; btn.disabled=true; }
+  if(dot) dot.style.background='#fd921f';
+  if(txt){ txt.textContent='Conectando con Instagram...'; txt.style.color='#fd921f'; }
+
+  try {
+    const pr = await fetch(`https://graph.instagram.com/me?fields=id,username,followers_count,media_count&access_token=${token}`);
+    const p = await pr.json();
+    if(p.error) throw new Error(p.error.message||'Token inválido o expirado');
+
+    const ir = await fetch(`https://graph.instagram.com/${p.id}/insights?metric=reach,impressions&period=month&access_token=${token}`);
+    const ins = await ir.json();
+
+    const mr = await fetch(`https://graph.instagram.com/${p.id}/media?fields=like_count,comments_count,saved&limit=20&access_token=${token}`);
+    const med = await mr.json();
+
+    let reach=0, imp=0;
+    if(ins.data) ins.data.forEach(m=>{ const v=m.values?.[m.values.length-1]?.value||0; if(m.name==='reach')reach=v; if(m.name==='impressions')imp=v; });
+
+    let lk=0,cm=0,sv=0,ps=0;
+    if(med.data) med.data.forEach(x=>{ lk+=x.like_count||0; cm+=x.comments_count||0; sv+=x.saved||0; ps++; });
+
+    const eng = p.followers_count>0&&ps>0?(((lk+cm+sv)/ps/p.followers_count)*100).toFixed(2):0;
+
+    // Fill form fields automatically
+    const setVal = (id,v)=>{ const el=document.getElementById(id); if(el&&v) el.value=v; };
+    setVal('f-seg', p.followers_count);
+    setVal('f-alc', reach);
+    setVal('f-imp', imp);
+    setVal('f-eng', eng);
+    setVal('f-com', cm);
+    setVal('f-sav', sv);
+    setVal('f-posts', ps);
+    if(!document.getElementById('f-ig')?.value) setVal('f-ig','@'+p.username);
+    if(!document.getElementById('f-name')?.value) setVal('f-name', p.username);
+
+    if(dot) dot.style.background='#2d7a3a';
+    if(txt){ txt.textContent='✓ Conectado como @'+p.username+' · Métricas importadas correctamente'; txt.style.color='#2d7a3a'; }
+
+    const prev = document.getElementById('api-preview');
+    if(prev){
+
+      prev.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px">'+
+        [['Seguidores',fmt(p.followers_count)],['Alcance',fmt(reach)],['Eng.rate',eng+'%'],['Comentarios',fmt(cm)],['Guardados',fmt(sv)]].map(([l,v])=>
+          `<div style="background:#fff;border-radius:6px;padding:.5rem;text-align:center;border:0.5px solid #b0d8b0"><div style="font-size:14px;font-weight:600;color:#2d7a3a">${v}</div><div style="font-size:10px;color:#888">${l}</div></div>`
+        ).join('')+'</div>';
+      prev.style.display='block';
+    }
+    toast('Métricas importadas de @'+p.username,'ti-brand-instagram');
+  } catch(e){
+    if(dot) dot.style.background='#b33a3a';
+    if(txt){ txt.textContent='Error: '+(e.message||'Token inválido'); txt.style.color='#b33a3a'; }
+    toast('Error: '+e.message,'ti-alert-circle');
+  }
+  if(btn){ btn.textContent='↓ Importar métricas'; btn.disabled=false; }
+}
+
+async function refreshClient(id){
+  const c=clients.find(x=>x.id===id);
+  if(!c||!c.token){ toast('Sin token de API guardado'); return; }
+  toast('Actualizando desde Instagram...','ti-refresh');
+  try {
+    const pr=await fetch(`https://graph.instagram.com/me?fields=id,username,followers_count&access_token=${c.token}`);
+    const p=await pr.json();
+    if(p.error) throw new Error(p.error.message);
+    const ir=await fetch(`https://graph.instagram.com/${p.id}/insights?metric=reach,impressions&period=month&access_token=${c.token}`);
+    const ins=await ir.json();
+    const mr=await fetch(`https://graph.instagram.com/${p.id}/media?fields=like_count,comments_count,saved&limit=20&access_token=${c.token}`);
+    const med=await mr.json();
+    let reach=0,imp=0; if(ins.data) ins.data.forEach(m=>{ const v=m.values?.[m.values.length-1]?.value||0; if(m.name==='reach')reach=v; if(m.name==='impressions')imp=v; });
+    let lk=0,cm=0,sv=0,ps=0; if(med.data) med.data.forEach(x=>{ lk+=x.like_count||0; cm+=x.comments_count||0; sv+=x.saved||0; ps++; });
+    const eng=p.followers_count>0&&ps>0?(((lk+cm+sv)/ps/p.followers_count)*100).toFixed(2):0;
+    const upd={...c,updatedAt:new Date().toLocaleDateString('es-PA'),cur:{...c.cur,seg:p.followers_count,alc:reach,imp:imp,eng:parseFloat(eng),com:cm,sav:sv,posts:ps}};
+    clients=clients.map(x=>x.id===id?upd:x); persist(); renderDash();
+    toast('Datos de @'+p.username+' actualizados','ti-brand-instagram');
+  } catch(e){ toast('Error: '+e.message,'ti-alert-circle'); }
+}
+
+
+
+// ── Campañas form ─────────────────────────────────────────────────────────────
+let campanaCount = 0;
+function addCampana(){
+  if(campanaCount >= 4){ toast('Máximo 4 campañas por reporte'); return; }
+  campanaCount++;
+  const i = campanaCount;
+  const w = document.getElementById('campanas-form');
+  const div = document.createElement('div');
+  div.id = `campana-${i}`;
+  div.style.cssText = 'background:var(--off);border:0.5px solid var(--border);border-radius:9px;padding:.9rem;margin-bottom:.6rem';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+      <div style="font-size:11px;font-weight:600;color:var(--burg)">Campaña #${i}</div>
+      <button type="button" onclick="removeCampana(${i})" class="btn btn-danger btn-xs"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:.6rem;flex-wrap:wrap">
+      <div class="field"><label>Nombre de la campaña</label><input type="text" id="c${i}-nombre" placeholder="Ej: Leads Mayo - Extensiones"></div>
+      <div class="field"><label>Inversión ($)</label><input type="number" id="c${i}-inv" placeholder="150" step="0.01"></div>
+      <div class="field"><label>Alcance</label><input type="number" id="c${i}-alc" placeholder="5000"></div>
+      <div class="field"><label>Leads</label><input type="number" id="c${i}-leads" placeholder="15"></div>
+      <div class="field"><label>CPL ($)</label><input type="number" id="c${i}-cpl" placeholder="10.00" step="0.01"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.5rem">
+      <div class="field"><label>CTR %</label><input type="number" id="c${i}-ctr" placeholder="2.1" step="0.01"></div>
+      <div class="field"><label>CPC ($)</label><input type="number" id="c${i}-cpc" placeholder="1.50" step="0.01"></div>
+      <div class="field"><label>Resultado</label><select id="c${i}-resultado"><option>Leads</option><option>Tráfico</option><option>Reconocimiento</option><option>Conversiones</option><option>Interacción</option></select></div>
+      <div class="field"><label>Estado</label><select id="c${i}-estado"><option>Activa</option><option>Pausada</option><option>Completada</option></select></div>
+    </div>`;
+  w.appendChild(div);
+}
+
+function removeCampana(i){
+  const el = document.getElementById(`campana-${i}`);
+  if(el) el.remove();
+}
+
+function readCampanas(){
+  const result = [];
+  for(let i=1;i<=campanaCount;i++){
+    const el = document.getElementById(`campana-${i}`);
+    if(!el) continue;
+    const g = id => document.getElementById(id)?.value?.trim()||'';
+    const n = id => { const v=parseFloat(document.getElementById(id)?.value); return isNaN(v)?0:v; };
+    result.push({
+      nombre: g(`c${i}-nombre`), inv: n(`c${i}-inv`), alc: n(`c${i}-alc`),
+      leads: n(`c${i}-leads`), cpl: n(`c${i}-cpl`), ctr: n(`c${i}-ctr`),
+      cpc: n(`c${i}-cpc`), resultado: g(`c${i}-resultado`), estado: g(`c${i}-estado`)
+    });
+  }
+  return result;
+}
+
+function clearCampanas(){
+  campanaCount = 0;
+  const w = document.getElementById('campanas-form');
+  if(w) w.innerHTML = '';
+}
+
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildPostsForm();
+renderDash();
+</script>
+</body>
+</html>

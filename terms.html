@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Términos de Servicio – Elements Agency</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #E8472A;
+      --brand-light: #fff0ed;
+      --text-main: #1a1a1a;
+      --text-muted: #666;
+      --border: #e5e5e5;
+      --bg: #fafaf8;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.75;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .logo span { color: var(--brand); }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--brand-light);
+      color: var(--brand);
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    .hero {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .meta-bar span { display: flex; align-items: center; gap: 6px; }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+    }
+
+    .toc {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand);
+      border-radius: 8px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .toc-title {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .toc ol {
+      padding-left: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem 2rem;
+    }
+
+    .toc li { font-size: 0.88rem; }
+    .toc a { color: var(--brand); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    section { margin-bottom: 3rem; }
+
+    .section-num {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--brand);
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    p { font-size: 0.95rem; color: #333; margin-bottom: 0.85rem; }
+    p:last-child { margin-bottom: 0; }
+
+    ul, ol { padding-left: 1.4rem; margin-bottom: 0.85rem; }
+    li { font-size: 0.95rem; color: #333; margin-bottom: 0.4rem; }
+
+    .highlight-box {
+      background: var(--brand-light);
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-size: 0.9rem;
+      color: #5a1f13;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.5rem 0;
+    }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2.5rem 2rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer strong { color: var(--text-main); font-weight: 500; }
+    footer a { color: var(--brand); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .toc ol { grid-template-columns: 1fr; }
+      .meta-bar { flex-direction: column; gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Elements<span>.</span></div>
+  <span class="badge">Documento legal</span>
+</header>
+
+<div class="hero">
+  <h1>Términos de Servicio</h1>
+  <p>Por favor, lee con atención estos términos antes de utilizar nuestra plataforma de reportes.</p>
+  <div class="meta-bar">
+    <span>📅 Vigente desde: 27 de mayo de 2025</span>
+    <span>🔄 Última actualización: 27 de mayo de 2026</span>
+    <span>🌐 Idioma: Español</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="toc">
+    <div class="toc-title">Contenido</div>
+    <ol>
+      <li><a href="#s1">Aceptación de los términos</a></li>
+      <li><a href="#s2">Descripción del servicio</a></li>
+      <li><a href="#s3">Uso permitido</a></li>
+      <li><a href="#s4">Cuentas de usuario</a></li>
+      <li><a href="#s5">Datos e integraciones</a></li>
+      <li><a href="#s6">Propiedad intelectual</a></li>
+      <li><a href="#s7">Limitación de responsabilidad</a></li>
+      <li><a href="#s8">Modificaciones</a></li>
+      <li><a href="#s9">Terminación</a></li>
+      <li><a href="#s10">Contacto</a></li>
+    </ol>
+  </div>
+
+  <section id="s1">
+    <span class="section-num">01</span>
+    <h2>Aceptación de los términos</h2>
+    <p>Al acceder o utilizar la plataforma de reportes de <strong>Elements Agency</strong> (en adelante "la Plataforma"), aceptas quedar vinculado por estos Términos de Servicio. Si no estás de acuerdo con alguno de estos términos, no debes utilizar la Plataforma.</p>
+    <p>Estos términos aplican a todos los usuarios, incluyendo clientes, colaboradores y cualquier persona que acceda a la Plataforma.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s2">
+    <span class="section-num">02</span>
+    <h2>Descripción del servicio</h2>
+    <p>Elements Agency ofrece una plataforma de reportes digitales que permite a los clientes visualizar el rendimiento de sus campañas publicitarias en plataformas como Meta (Facebook e Instagram), entre otras. La Plataforma incluye:</p>
+    <ul>
+      <li>Acceso a métricas de campañas publicitarias en tiempo real</li>
+      <li>Generación de reportes automatizados de rendimiento</li>
+      <li>Integración con cuentas publicitarias de Meta Ads</li>
+      <li>Visualización de datos como impresiones, alcance, clics, inversión y conversiones</li>
+    </ul>
+    <div class="highlight-box">
+      La Plataforma es una herramienta de <strong>solo lectura</strong>. No publica contenido, no modifica anuncios ni realiza acciones en nombre del usuario sin su consentimiento explícito.
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s3">
+    <span class="section-num">03</span>
+    <h2>Uso permitido</h2>
+    <p>Al utilizar la Plataforma, el usuario se compromete a:</p>
+    <ul>
+      <li>Usar el servicio únicamente para fines legales y autorizados</li>
+      <li>No intentar acceder a cuentas de terceros sin autorización</li>
+      <li>No reproducir, distribuir ni comercializar los datos obtenidos sin permiso previo por escrito</li>
+      <li>No realizar ingeniería inversa, descompilar ni intentar extraer el código fuente de la Plataforma</li>
+      <li>Mantener la confidencialidad de sus credenciales de acceso</li>
+    </ul>
+    <p>Cualquier uso indebido podrá resultar en la suspensión o terminación del acceso sin previo aviso.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s4">
+    <span class="section-num">04</span>
+    <h2>Cuentas de usuario</h2>
+    <p>Para acceder a la Plataforma es necesario contar con una cuenta activa. El usuario es responsable de:</p>
+    <ul>
+      <li>Mantener la confidencialidad de su nombre de usuario y contraseña</li>
+      <li>Notificar a Elements Agency de cualquier acceso no autorizado a su cuenta</li>
+      <li>Proporcionar información veraz y actualizada durante el registro</li>
+    </ul>
+    <p>Elements Agency no se hace responsable por pérdidas derivadas del uso no autorizado de la cuenta del usuario.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s5">
+    <span class="section-num">05</span>
+    <h2>Datos e integraciones</h2>
+    <p>La Plataforma se conecta a servicios de terceros como la API de Meta mediante autorización expresa del usuario. Al vincular su cuenta publicitaria, el usuario autoriza a Elements Agency a:</p>
+    <ul>
+      <li>Leer datos de rendimiento de sus campañas publicitarias</li>
+      <li>Almacenar métricas con fines de generación de reportes históricos</li>
+      <li>Mostrar dicha información dentro del panel de la Plataforma</li>
+    </ul>
+    <p>Elements Agency no venderá, cederá ni compartirá los datos de las cuentas publicitarias de los usuarios con terceros sin su consentimiento, salvo que sea requerido por ley.</p>
+    <p>Para más información sobre el tratamiento de datos personales, consulta nuestra <a href="/privacy.html" style="color: var(--brand);">Política de Privacidad</a>.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s6">
+    <span class="section-num">06</span>
+    <h2>Propiedad intelectual</h2>
+    <p>Todo el contenido, diseño, código, marcas y materiales presentes en la Plataforma son propiedad exclusiva de Elements Agency o de sus licenciantes, y están protegidos por las leyes de propiedad intelectual aplicables.</p>
+    <p>El usuario no adquiere ningún derecho de propiedad sobre la Plataforma ni sus componentes por el simple uso del servicio.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s7">
+    <span class="section-num">07</span>
+    <h2>Limitación de responsabilidad</h2>
+    <p>Elements Agency no será responsable por daños directos, indirectos, incidentales o consecuentes derivados del uso o la imposibilidad de uso de la Plataforma, incluyendo pero no limitado a:</p>
+    <ul>
+      <li>Interrupciones del servicio por causas ajenas a Elements Agency</li>
+      <li>Inexactitudes en los datos proporcionados por plataformas de terceros (como Meta)</li>
+      <li>Pérdida de datos ocasionada por fallas técnicas externas</li>
+    </ul>
+    <p>La responsabilidad total de Elements Agency, en ningún caso, excederá el monto pagado por el usuario durante los últimos tres (3) meses de servicio.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s8">
+    <span class="section-num">08</span>
+    <h2>Modificaciones</h2>
+    <p>Elements Agency se reserva el derecho de modificar estos Términos de Servicio en cualquier momento. Los cambios entrarán en vigor una vez publicados en esta página. El uso continuado de la Plataforma después de la publicación de cambios constituye la aceptación de los nuevos términos.</p>
+    <p>Se notificará a los usuarios sobre cambios significativos mediante correo electrónico o aviso dentro de la Plataforma.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s9">
+    <span class="section-num">09</span>
+    <h2>Terminación</h2>
+    <p>Elements Agency podrá suspender o terminar el acceso a la Plataforma en cualquier momento, con o sin causa, con o sin previo aviso, en particular si el usuario incumple estos Términos de Servicio.</p>
+    <p>El usuario también puede cancelar su cuenta en cualquier momento contactando al equipo de soporte. Tras la cancelación, los datos del usuario podrán ser eliminados conforme a nuestra Política de Privacidad.</p>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="s10">
+    <span class="section-num">10</span>
+    <h2>Contacto</h2>
+    <p>Si tienes preguntas o inquietudes sobre estos Términos de Servicio, puedes comunicarte con nosotros a través de:</p>
+    <ul>
+      <li>📧 Correo electrónico: <a href="mailto:adelarojascaballero@hotmail.com" style="color: var(--brand);">adelarojascaballero@hotmail.com</a></li>
+      <li>🌐 Sitio web: <a href="https://reporteselementsagency.netlify.app" style="color: var(--brand);">reporteselementsagency.netlify.app</a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>Elements Agency</strong> — Conexiones que inspiran</p>
+  <p style="margin-top: 0.5rem;">© 2026 Elements Agency. Todos los derechos reservados. · <a href="/privacy.html">Política de Privacidad</a></p>
+</footer>
+
+</body>
+</html>
